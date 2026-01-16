@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topic Sentence Practice (A2/B1)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+        }
+
+        .canvas-card {
+            border-top: 4px solid #0ea5e9; /* Light blue for A2/B1 */
+        }
+
+        /* Dashed box for the missing sentence */
+        .missing-slot {
+            border: 2px dashed #0284c7;
+            background-color: #e0f2fe;
+            color: #0369a1;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 0.5em;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center min-h-screen p-4">
+
+    <!-- App Container -->
+    <div class="w-full max-w-2xl bg-white rounded-lg shadow-lg canvas-card overflow-hidden mt-6">
+        
+        <!-- Header -->
+        <div class="bg-gray-50 p-5 border-b border-gray-200 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold text-gray-800">📝 Topic Sentence Practice</h1>
+                <p class="text-sm text-gray-600">Identify the topic and write a controlling idea (list or summary).</p>
+            </div>
+            <div class="text-xs font-bold bg-sky-100 text-sky-900 px-3 py-1 rounded border border-sky-200">
+                Level: A2 / B1
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="p-6 space-y-6">
+
+            <!-- Paragraph Display -->
+            <div class="bg-sky-50 border border-sky-100 rounded-lg p-6 shadow-sm">
+                <div class="text-lg leading-loose text-gray-800 text-justify">
+                    <span class="missing-slot">[ ??? Missing Topic Sentence ??? ]</span>
+                    <span id="paragraphText">Loading content...</span>
+                </div>
+            </div>
+
+            <!-- Interaction Area -->
+            <div id="interactionArea" class="bg-white">
+                <label class="block text-gray-700 font-bold mb-2" for="userSentence">Write your topic sentence:</label>
+                <textarea id="userSentence" rows="2" 
+                    class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition text-lg"
+                    placeholder="E.g., Soccer is popular because of its simple rules and excitement."></textarea>
+                
+                <div class="mt-4 flex justify-between items-center">
+                    <div id="statusMessage" class="text-sm text-gray-500 italic"></div>
+                    <button onclick="checkAnswer()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 px-8 rounded-lg shadow-md transition transform active:scale-95 flex items-center gap-2">
+                        <span>Submit</span>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Feedback Area (Hidden by default) -->
+            <div id="feedbackResult" class="hidden bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm ring-1 ring-gray-100">
+                <div class="bg-gray-50 p-3 border-b border-gray-200 font-bold text-gray-700 flex justify-between items-center">
+                    <span><i class="fas fa-check-circle mr-2"></i>Feedback</span>
+                    <span id="scoreBadge" class="text-xs px-3 py-1 rounded-full font-bold bg-gray-200">Score: -/5</span>
+                </div>
+                <div class="p-5 space-y-4">
+                    <div id="feedbackText" class="text-gray-700 text-base font-medium"></div>
+                    
+                    <div class="mt-4 pt-4 border-t border-gray-100 bg-green-50 -mx-5 px-5 -mb-5 pb-5">
+                        <p class="text-xs font-bold text-green-800 uppercase tracking-wide mb-1">Model Answer</p>
+                        <p id="modelAnswer" class="text-green-900 italic font-serif text-lg"></p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer / Controls -->
+        <div class="bg-gray-50 p-4 border-t border-gray-200 flex justify-center">
+            <button onclick="loadRandomQuestion()" class="bg-slate-600 hover:bg-slate-700 text-white font-semibold py-2 px-6 rounded-full shadow transition transform hover:-translate-y-1 flex items-center gap-2">
+                <i class="fas fa-sync-alt"></i>
+                New Paragraph
+            </button>
+        </div>
+    </div>
+
+<script>
+    // --- Data: 30 A2/B1 Paragraphs with "Idea Keywords" ---
+    // required: Subject keywords.
+    // idea: Keywords that MUST appear in the controlling idea/predicate.
+    const questionBank = [
+        {
+            id: 1,
+            body: "First, you need a ball and a net. Then, players must run and kick the ball to move it. They cannot use their hands during the game. Finally, the team with the most points wins. It is a very popular sport around the world.",
+            hidden: "Soccer is a popular sport with simple rules.",
+            required: ["soccer", "football"],
+            idea: ["rule", "play", "hand", "kick", "simple", "game"],
+            topic: "Soccer"
+        },
+        {
+            id: 2,
+            body: "The weather gets much warmer, and the snow melts. Flowers start to grow in gardens and parks. Birds return from the south and build new nests. People spend more time outside enjoying the sunshine. It is a happy time after a long, cold winter.",
+            hidden: "Spring is a beautiful season due to the warm weather and nature.",
+            required: ["spring", "season"],
+            idea: ["warm", "flower", "weather", "sun", "beautiful", "nature", "bird"],
+            topic: "Spring"
+        },
+        {
+            id: 3,
+            body: "Vegetables like carrots and spinach have many vitamins. Eating fruit gives the body energy for the day. Drinking water helps you stay active and strong. Avoiding too much sugar is also very important. These small choices help people live longer.",
+            hidden: "Eating healthy food provides energy and vitamins for the body.",
+            required: ["health", "healthy", "diet", "food", "eat"],
+            idea: ["body", "vitamin", "energy", "nutrition", "benefit", "good", "strong"],
+            topic: "Healthy Eating"
+        },
+        {
+            id: 4,
+            body: "Smartphones allow people to talk to friends anywhere in the world. They can also be used to take photos and watch videos. Many students use them to find information for homework. However, looking at the screen for too long can hurt your eyes.",
+            hidden: "Mobile phones are useful tools for communication and learning.",
+            required: ["phone", "mobile", "smartphone"],
+            idea: ["tool", "useful", "device", "connect", "internet", "communication", "learn", "photo"],
+            topic: "Mobile Phones"
+        },
+        {
+            id: 5,
+            body: "Libraries are very quiet places, so students can focus. There are thousands of books to help with research and learning. Most libraries also have computers and internet access. It is the best place to study for a big test.",
+            hidden: "Libraries are excellent places to study due to the quiet environment and books.",
+            required: ["library", "libraries"],
+            idea: ["study", "place", "school", "book", "student", "quiet", "focus", "research"],
+            topic: "Libraries"
+        },
+        {
+            id: 6,
+            body: "Dogs are loyal and always happy to see their owners. They protect the house from strangers at night. Playing with a dog is good exercise and reduces stress. Because of this, they are often called 'man's best friend.'",
+            hidden: "Dogs make excellent pets because they are loyal and protective.",
+            required: ["dog", "pet", "puppy"],
+            idea: ["loyal", "protect", "friend", "happy", "best", "companion", "family"],
+            topic: "Dogs"
+        },
+        {
+            id: 7,
+            body: "First, you must boil water in a pot. Next, put the pasta in the water and cook it for ten minutes. While it cooks, you can make a tomato sauce. Finally, mix the pasta and sauce together for a delicious meal.",
+            hidden: "Cooking pasta involves boiling water, cooking noodles, and adding sauce.",
+            required: ["pasta", "noodle", "spaghetti", "cook", "cooking"],
+            idea: ["easy", "simple", "step", "process", "make", "boil", "sauce", "water"],
+            topic: "Cooking Pasta"
+        },
+        {
+            id: 8,
+            body: "In the countryside, the air is clean and fresh. There are no loud noises from cars or trains at night. People usually live in bigger houses with gardens. It is a peaceful lifestyle compared to the busy city.",
+            hidden: "Living in the countryside offers fresh air, quiet nights, and more space.",
+            required: ["countryside", "country", "rural"],
+            idea: ["quiet", "peace", "clean", "fresh", "air", "advantage", "benefit", "lifestyle"],
+            topic: "Countryside Living"
+        },
+        {
+            id: 9,
+            body: "Learning English helps people travel to different countries easily. It is also the main language of the internet and business. Many movies and songs are in English, so it is fun to understand them. It opens many doors for the future.",
+            hidden: "Learning English is beneficial for travel, business, and entertainment.",
+            required: ["english", "language"],
+            idea: ["travel", "business", "global", "useful", "benefit", "communication", "movie", "internet"],
+            topic: "Learning English"
+        },
+        {
+            id: 10,
+            body: "Bicycles do not use gas, so they are good for the air. Riding a bike strengthens your legs and heart. It is also a cheap way to travel around town. However, riders must always wear a helmet for safety.",
+            hidden: "Riding a bicycle is healthy, cheap, and eco-friendly.",
+            required: ["bicycle", "bike", "cycling"],
+            idea: ["healthy", "eco", "environment", "cheap", "clean", "exercise", "transport"],
+            topic: "Bicycles"
+        },
+        {
+            id: 11,
+            body: "Summer in Japan is very hot and humid. It rains often in June, which is called the rainy season. In winter, some parts of the country get a lot of snow. The best times are usually spring and autumn.",
+            hidden: "The weather in Japan changes significantly across four seasons.",
+            required: ["japan", "japanese"],
+            idea: ["weather", "season", "climate", "hot", "cold", "rain", "change", "varied"],
+            topic: "Japan's Weather"
+        },
+        {
+            id: 12,
+            body: "Online shopping saves time because you do not need to drive to a store. You can easily compare prices to find the best deal. Heavy items are delivered directly to your door. It is a very convenient way to buy things.",
+            hidden: "Online shopping is popular because it is convenient, fast, and easy.",
+            required: ["online", "internet"],
+            idea: ["convenient", "easy", "fast", "efficient", "save", "time", "store", "home"],
+            topic: "Online Shopping"
+        },
+        {
+            id: 13,
+            body: "Caffeine helps many people wake up and feel energetic in the morning. Coffee shops are also great places to meet friends or work on a computer. However, drinking too much can make it hard to sleep at night. It is a daily habit for millions of people.",
+            hidden: "Coffee is a popular drink that provides energy but affects sleep.",
+            required: ["coffee", "caffeine", "drink"],
+            idea: ["energy", "wake", "sleep", "popular", "habit", "social", "drawback", "benefit"],
+            topic: "Coffee"
+        },
+        {
+            id: 14,
+            body: "It allows you to earn your own money and become independent. You can learn new skills, like how to work with a team or serve customers. It also teaches responsibility and time management. Many students do this after school or on weekends.",
+            hidden: "Having a part-time job teaches responsibility and provides money.",
+            required: ["job", "work", "part-time"],
+            idea: ["money", "skill", "responsibility", "independent", "student", "earn", "experience"],
+            topic: "Part-time Jobs"
+        },
+        {
+            id: 15,
+            body: "Recycling reduces the amount of trash in landfills. It saves energy because making new things from old materials is faster. Paper, plastic, and glass can all be used again. It is a simple way to help the environment.",
+            hidden: "Recycling is important for reducing waste and saving energy.",
+            required: ["recycle", "recycling"],
+            idea: ["environment", "waste", "trash", "energy", "save", "planet", "protect", "important"],
+            topic: "Recycling"
+        },
+        {
+            id: 16,
+            body: "Without enough rest, your brain cannot learn new information well. It also weakens your immune system, making you get sick easily. People who rest well are generally happier and more focused. Doctors recommend eight hours a night.",
+            hidden: "Getting enough sleep is essential for physical and mental health.",
+            required: ["sleep", "rest", "sleeping"],
+            idea: ["health", "body", "brain", "sick", "focus", "important", "essential", "well"],
+            topic: "Sleep"
+        },
+        {
+            id: 17,
+            body: "Video games can improve problem-solving skills and reaction time. They also allow players to connect with friends online. However, playing for too many hours can be bad for your eyes and posture. Balance is key to enjoying them safely.",
+            hidden: "Playing video games has social benefits but health risks.",
+            required: ["game", "gaming", "video"],
+            idea: ["skill", "friend", "social", "health", "risk", "benefit", "fun", "problem"],
+            topic: "Video Games"
+        },
+        {
+            id: 18,
+            body: "Breakfast gives your body the fuel it needs to start the day. Students who eat in the morning focus better in class. It also stops you from eating unhealthy snacks before lunch. It is often called the most important meal of the day.",
+            hidden: "Eating breakfast provides energy and improves focus.",
+            required: ["breakfast", "meal", "eat", "morning"],
+            idea: ["energy", "focus", "health", "important", "start", "day", "fuel"],
+            topic: "Breakfast"
+        },
+        {
+            id: 19,
+            body: "Trains and buses reduce the number of cars on the road, which helps traffic. It is often cheaper than buying gas and paying for parking. You can also read or relax while you travel instead of driving. It is a smart choice for city living.",
+            hidden: "Public transportation is efficient, cheap, and relaxing.",
+            required: ["transportation", "public", "bus", "train", "subway"],
+            idea: ["cheap", "efficient", "relax", "traffic", "convenient", "city", "smart"],
+            topic: "Public Transport"
+        },
+        {
+            id: 20,
+            body: "Living alone teaches you how to cook and clean for yourself. You have total freedom to decorate your room however you like. It is quiet, so you can study without distractions. However, it can sometimes feel lonely.",
+            hidden: "Living alone offers freedom and independence but can be lonely.",
+            required: ["live", "living", "alone"],
+            idea: ["freedom", "independent", "quiet", "lonely", "responsibility", "skill"],
+            topic: "Living Alone"
+        },
+        {
+            id: 21,
+            body: "School uniforms save time in the morning because you don't have to choose clothes. They also make all students look equal, reducing pressure to buy expensive brands. However, some students dislike not being able to show their style. Many schools in Japan require them.",
+            hidden: "Wearing school uniforms saves time and promotes equality.",
+            required: ["uniform", "clothes", "wear", "clothing"],
+            idea: ["time", "save", "equal", "pressure", "style", "benefit", "rule"],
+            topic: "School Uniforms"
+        },
+        {
+            id: 22,
+            body: "Summer vacation gives students a long break to relax after exams. It is the perfect time to travel with family or go camping. Many people also enjoy swimming at the beach or pool. It is usually the most anticipated time of the year.",
+            hidden: "Summer vacation is a time for relaxation, travel, and fun.",
+            required: ["summer", "vacation", "holiday", "break"],
+            idea: ["relax", "fun", "travel", "family", "activity", "break", "time"],
+            topic: "Summer Vacation"
+        },
+        {
+            id: 23,
+            body: "Fast food is very convenient when you are busy and have no time to cook. It is also usually very cheap and tastes good. However, it often contains too much salt and fat. Eating it every day is not good for your heart.",
+            hidden: "Fast food is convenient and cheap, but often unhealthy.",
+            required: ["food", "fast", "eat", "burger"],
+            idea: ["convenient", "cheap", "unhealthy", "health", "bad", "busy", "quick"],
+            topic: "Fast Food"
+        },
+        {
+            id: 24,
+            body: "Running strengthens your heart and helps you lose weight. Lifting weights builds muscle and protects your bones. Even walking for 30 minutes a day can improve your mood. Staying active is the secret to a long life.",
+            hidden: "Regular exercise strengthens the body and improves mood.",
+            required: ["exercise", "sport", "workout", "running", "active"],
+            idea: ["health", "body", "strong", "mood", "weight", "muscle", "important"],
+            topic: "Exercise"
+        },
+        {
+            id: 25,
+            body: "Traveling allows you to see famous landmarks and try new foods. You meet people from different cultures and learn about their lives. It creates memories that last forever. It is an exciting way to open your mind.",
+            hidden: "Traveling provides cultural experiences and lasting memories.",
+            required: ["travel", "traveling", "trip", "journey"],
+            idea: ["culture", "memory", "new", "experience", "food", "people", "learn"],
+            topic: "Travel"
+        },
+        {
+            id: 26,
+            body: "Music can change your mood instantly, making you feel happy or calm. Playing an instrument improves memory and coordination. It is also a way to express feelings without words. It is a universal language everyone understands.",
+            hidden: "Music affects emotions and improves cognitive skills.",
+            required: ["music", "song", "listen"],
+            idea: ["mood", "emotion", "feeling", "brain", "skill", "happy", "universal"],
+            topic: "Music"
+        },
+        {
+            id: 27,
+            body: "Electric cars do not produce exhaust, so they are cleaner for the air. They are very quiet when they drive on the street. Charging them is cheaper than buying gasoline. As technology improves, more people are buying them.",
+            hidden: "Electric cars are becoming popular because they are clean and quiet.",
+            required: ["car", "vehicle", "electric", "drive", "driving"],
+            idea: ["clean", "air", "environment", "quiet", "cheap", "technology", "modern"],
+            topic: "Electric Cars"
+        },
+        {
+            id: 28,
+            body: "Owning a pet teaches children how to care for another living being. It provides companionship for people who live alone. Animals like cats and dogs can also reduce stress and anxiety. They become important members of the family.",
+            hidden: "Owning a pet offers companionship and teaches responsibility.",
+            required: ["pet", "animal", "dog", "cat"],
+            idea: ["family", "care", "responsibility", "friend", "stress", "company"],
+            topic: "Pets"
+        },
+        {
+            id: 29,
+            body: "Reading books improves your vocabulary and writing skills. It allows you to imagine new worlds and characters. It is a great way to relax before going to sleep. Successful people often read many books every year.",
+            hidden: "Reading improves language skills and encourages imagination.",
+            required: ["read", "reading", "book"],
+            idea: ["skill", "vocabulary", "relax", "learn", "imagination", "story", "knowledge"],
+            topic: "Reading"
+        },
+        {
+            id: 30,
+            body: "A good friend listens when you have a problem. They are honest with you, even when the truth is hard. You can laugh and have fun together. Finding a person like this is a true gift in life.",
+            hidden: "A good friend is honest, supportive, and fun.",
+            required: ["friend", "friendship"],
+            idea: ["honest", "listen", "fun", "support", "trust", "relationship", "good"],
+            topic: "Friendship"
+        }
+    ];
+
+    let currentQ = null;
+
+    // --- Levenshtein Distance for Spelling Check ---
+    function levenshtein(a, b) {
+        if (a.length === 0) return b.length;
+        if (b.length === 0) return a.length;
+        const matrix = [];
+        for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+        for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+        for (let i = 1; i <= b.length; i++) {
+            for (let j = 1; j <= a.length; j++) {
+                if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                    matrix[i][j] = matrix[i - 1][j - 1];
+                } else {
+                    matrix[i][j] = Math.min(matrix[i - 1][j - 1] + 1, Math.min(matrix[i][j - 1] + 1, matrix[i - 1][j] + 1));
+                }
+            }
+        }
+        return matrix[b.length][a.length];
+    }
+
+    function loadRandomQuestion() {
+        const randomIndex = Math.floor(Math.random() * questionBank.length);
+        currentQ = questionBank[randomIndex];
+        document.getElementById('paragraphText').innerText = " " + currentQ.body;
+        document.getElementById('userSentence').value = "";
+        document.getElementById('feedbackResult').classList.add('hidden');
+        document.getElementById('statusMessage').innerText = "";
+    }
+
+    function checkAnswer() {
+        const input = document.getElementById('userSentence').value.trim();
+        const feedbackDiv = document.getElementById('feedbackResult');
+        const feedbackText = document.getElementById('feedbackText');
+        const scoreBadge = document.getElementById('scoreBadge');
+        const modelAnswer = document.getElementById('modelAnswer');
+
+        if (!input) {
+            alert("Please write a sentence first.");
+            return;
+        }
+
+        let score = 5;
+        let messages = [];
+        let isCriticalError = false;
+
+        const cleanInput = input.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,"");
+        const words = cleanInput.split(/\s+/);
+
+        // 1. TOPIC & SPELLING CHECK
+        let exactMatch = false;
+        let fuzzyMatch = null;
+
+        for (let req of currentQ.required) {
+            if (cleanInput.includes(req)) {
+                exactMatch = true;
+                break;
+            }
+            for (let word of words) {
+                if (word.length > 3) {
+                    const dist = levenshtein(word, req);
+                    const threshold = req.length > 5 ? 2 : 1;
+                    if (dist > 0 && dist <= threshold) fuzzyMatch = { wrong: word, right: req };
+                }
+            }
+        }
+        
+        if (exactMatch) {
+             messages.push("✅ <strong>Topic:</strong> Correct subject.");
+        } else if (fuzzyMatch) {
+            score -= 1.0;
+            messages.push(`⚠️ <strong>Spelling Error:</strong> You wrote '<em>${fuzzyMatch.wrong}</em>'. Did you mean '<strong>${fuzzyMatch.right}</strong>'?`);
+        } else {
+            score = 1; 
+            isCriticalError = true;
+            messages.push(`❌ <strong>Wrong Topic:</strong> Your sentence must mention <u>${currentQ.topic}</u> directly.`);
+        }
+
+        // 2. CONTROLLING IDEA ACCURACY CHECK (New Feature)
+        // If the topic is right, check if the predicate matches the *idea* of the paragraph.
+        if (!isCriticalError) {
+            // Count how many "idea keywords" are found in the user's sentence
+            // We ignore the required topic words to focus on the predicate.
+            const ideaMatches = currentQ.idea.filter(ideaWord => cleanInput.includes(ideaWord));
+            
+            if (ideaMatches.length === 0) {
+                score -= 1.5;
+                messages.push("⚠️ <strong>Logic Error:</strong> You have the right topic, but your controlling idea doesn't match the paragraph. (e.g., Are you describing the right details?)");
+            } else {
+                // If they have 2 or more idea matches, it's a strong indicator of a good summary/list.
+                if (ideaMatches.length >= 2) {
+                     // We track this to give credit in the next step
+                     var isStrongList = true;
+                }
+            }
+        }
+
+        if (!isCriticalError) {
+            // 3. SENTENCE TYPE
+            if (input.includes('?')) {
+                messages.push("❌ <strong>Structure:</strong> A topic sentence must be a statement, NOT a question.");
+                score -= 2;
+            }
+
+            // 4. PREVIEW / STRUCTURE ANALYSIS
+            const weakPreviewRegex = /\b(for some reasons?|for a reason|for reasons|for many thing)\b/i;
+            const explicitPreviewRegex = /\b(two|three|four|five|several|many|various|numerous|major|main|couple of) (reasons?|factors?|benefits?|ways?|steps?|advantages?|disadvantages?|causes?|effects?)\b/i;
+            const becauseRegex = /\b(because|due to|since|as a result)\b/i;
+            
+            // Check for LIST structure (presence of 'and' with commas or multiple idea keywords)
+            const hasListStructure = (input.includes(',') && input.includes(' and ')) || (typeof isStrongList !== 'undefined' && isStrongList);
+
+            if (weakPreviewRegex.test(input)) {
+                messages.push("⚠️ <strong>Too Vague:</strong> 'For some reasons' is weak. Try 'for <u>three</u> reasons' or list them (e.g., 'because of X, Y, and Z').");
+                score -= 1.0;
+            } 
+            else if (explicitPreviewRegex.test(input)) {
+                messages.push("✅ <strong>Structure:</strong> Great job using a quantity preview (e.g., 'three reasons').");
+            }
+            else if (hasListStructure) {
+                messages.push("✅ <strong>Structure:</strong> Excellent! listing specific details (X, Y, and Z) is a great way to write a topic sentence.");
+            }
+            else if (becauseRegex.test(input)) {
+                 messages.push("✅ <strong>Structure:</strong> Good use of a signal word ('because'/'due to').");
+            }
+            else {
+                // Only complain if they didn't have a strong keyword match list
+                if (typeof isStrongList === 'undefined') {
+                    messages.push("💡 <strong>Improvement:</strong> Your sentence is a bit simple. Try adding a preview list ('X, Y, and Z') or a quantity ('three reasons').");
+                    score -= 0.5; 
+                } else {
+                    messages.push("✅ <strong>Structure:</strong> Clear controlling idea.");
+                }
+            }
+
+            // 5. GRAMMAR TRAPS
+            const grammarErrors = [
+                { regex: /\b(people|children|they|we|you|cats|dogs|tickets|flowers) is\b/i, msg: "Subject-Verb Agreement: Use 'are' for plural subjects." },
+                { regex: /\b(he|she|it|everyone|everything|weather|soccer|food|shopping|money|water) are\b/i, msg: "Subject-Verb Agreement: Use 'is' for singular/uncountable subjects." },
+                { regex: /\b(it|he|she|soccer|weather) have\b/i, msg: "Grammar: Use 'has' with he/she/it." },
+                { regex: /\b(soccer|tennis|sport|food|winter|spring|weather|shopping) it\b/i, msg: "Double Subject: Do not repeat the subject (e.g., Don't say 'Soccer it is...')." },
+                { regex: /\b(is|are) consist of\b/i, msg: "Grammar: 'Consist' is a verb. Say 'consists of', not 'is consist of'." },
+                { regex: /\b(two|three|four|five|many|several|various|numerous) (reason|factor|benefit|way|step|advantage|cause|effect)\b/i, msg: "Grammar: Check plurals (e.g., 'Three <u>reasons</u>')." }
+            ];
+
+            grammarErrors.forEach(err => {
+                if (err.regex.test(input)) {
+                    messages.push(`⚠️ <strong>Grammar:</strong> ${err.msg}`);
+                    score -= 1;
+                }
+            });
+
+            // 6. STYLE CHECK
+            if (/\b(i|me|my|mine|we|us|our|ours)\b/i.test(input)) {
+                messages.push("⚠️ <strong>Style:</strong> Avoid using 'I' or 'My'. Keep it objective.");
+                score -= 0.5;
+            }
+
+            // 7. MECHANICS
+            if (input[0] !== input[0].toUpperCase()) {
+                messages.push("⚠️ <strong>Grammar:</strong> Start with a capital letter.");
+                score -= 0.5;
+            }
+            if (!['.', '!'].includes(input.slice(-1))) {
+                messages.push("⚠️ <strong>Grammar:</strong> End with a period.");
+                score -= 0.5;
+            }
+        }
+
+        score = Math.max(1, Math.min(5, Math.round(score * 2) / 2));
+
+        // --- Final Output ---
+        let finalFeedback = "";
+        
+        if (score >= 4.5) {
+            finalFeedback = "<strong>Excellent!</strong> Perfect topic sentence.";
+            scoreBadge.className = "text-xs px-3 py-1 rounded-full font-bold bg-green-100 text-green-800 border border-green-200";
+        } else if (score >= 3) {
+            finalFeedback = "<strong>Good effort.</strong><br>" + messages.map(m => `<div class='mt-2 ml-2'>${m}</div>`).join("");
+            scoreBadge.className = "text-xs px-3 py-1 rounded-full font-bold bg-yellow-100 text-yellow-800 border border-yellow-200";
+        } else {
+            finalFeedback = "<strong>Needs Revision.</strong><br>" + messages.map(m => `<div class='mt-2 ml-2'>${m}</div>`).join("");
+            scoreBadge.className = "text-xs px-3 py-1 rounded-full font-bold bg-red-100 text-red-800 border border-red-200";
+        }
+
+        feedbackDiv.classList.remove('hidden');
+        feedbackText.innerHTML = finalFeedback;
+        scoreBadge.innerText = `Score: ${score}/5`;
+        modelAnswer.innerText = currentQ.hidden;
+    }
+
+    window.onload = loadRandomQuestion;
+
+</script>
+</body>
+</html>
